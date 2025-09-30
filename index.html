@@ -1,0 +1,364 @@
+{
+  "name": "rialo-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "framer-motion": "^10.12.16",
+    "next": "13.5.6",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.23",
+    "tailwindcss": "^3.5.3"
+  }
+}
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx}",
+    "./pages/**/*.{js,ts,jsx,tsx}",
+    "./components/**/*.{js,ts,jsx,tsx}"
+  ],
+  theme: {
+    extend: {}
+  },
+  plugins: []
+};
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {}
+  }
+};
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* small custom tweaks */
+html, body, #__next {
+  height: 100%;
+}
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+import './globals.css';
+
+export const metadata = {
+  title: 'Rialo Quiz',
+  description: 'Professional quiz app about Rialo blog posts'
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className="bg-gradient-to-r from-indigo-50 via-white to-purple-50 min-h-screen">
+        {children}
+      </body>
+    </html>
+  );
+}
+'use client';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+
+/**
+ * Rialo QuizApp - Single file page
+ * This is styled with Tailwind (utility classes).
+ */
+
+const quizData = [
+  {
+    question:
+      'In “Introducing Rialo,” what is the primary problem the authors say most new users give up at?',
+    options: [
+      'Because transaction fees are always too high',
+      'Because Web3 apps feel clunky, slow, and disconnected',
+      'Because interoperability across blockchains is impossible',
+      'Because smart contracts are too complex'
+    ],
+    answer: 1
+  },
+  {
+    question:
+      'According to “Introducing Rialo,” which feature does Rialo offer to let smart contracts directly pull live external data?',
+    options: [
+      'Native bridges',
+      'Oracle-only access',
+      'Real World Data via HTTPS calls',
+      'Off-chain relayers'
+    ],
+    answer: 2
+  },
+  {
+    question:
+      'What does Rialo use as an alternative identity mechanism for users, according to “Introducing Rialo”?',
+    options: [
+      'Biometric scans',
+      'Social, email, or SMS accounts',
+      'Government ID only',
+      'Zero-knowledge proofs exclusively'
+    ],
+    answer: 1
+  },
+  {
+    question:
+      'In “Rialo Makes Real World Assets Real,” what limitation do the authors point out for many existing RWAs?',
+    options: [
+      'They all use confidential execution',
+      'They are too reactive',
+      'They rely on off-chain verification by third parties',
+      'They can’t ever integrate dividends'
+    ],
+    answer: 2
+  },
+  {
+    question:
+      'Which of the following is a capability Rialo claims to bring to RWAs?',
+    options: [
+      'Tokenized assets that never adapt',
+      'Automated on-chain reactions to live external data',
+      'Only static snapshots with manual updates',
+      'Full reliance on human agents for rebalancing'
+    ],
+    answer: 1
+  },
+  {
+    question:
+      'In the context of “Rialo Makes Real World Assets Real,” which use case is not explicitly mentioned?',
+    options: [
+      'Tokenized real estate auto-adjusting yield',
+      'Insurance contracts reacting to IoT sensor data',
+      'Autonomous royalty streams for IP',
+      'Prediction markets for social media trends'
+    ],
+    answer: 3
+  },
+  {
+    question:
+      'In “Making the Agent Economy Simple and Safe with Rialo,” what does the proposed “SCALE” construct help enforce?',
+    options: [
+      'Only payment amounts',
+      'Task deadlines and quality assurance',
+      'Identity verification only',
+      'Gas fee optimization'
+    ],
+    answer: 1
+  },
+  {
+    question:
+      'How does SCALE handle situations when a contracted agent fails to submit work by the deadline?',
+    options: [
+      'The hiring party must sue the agent off-chain',
+      'Funds are automatically refunded',
+      'The task is extended indefinitely',
+      'The agent is penalized via slashing on another chain'
+    ],
+    answer: 1
+  },
+  {
+    question:
+      'In “Making the Agent Economy Simple and Safe with Rialo,” which protocol is mentioned as being compatible with Rialo’s agent interactions?',
+    options: ['IPFS', 'Agent2Agent (A2A)', 'HTTP/2', 'Solana’s Wormhole'],
+    answer: 1
+  },
+  {
+    question: 'Which of the following best captures Rialo’s overarching aim?',
+    options: [
+      'To build a private blockchain for enterprises only',
+      'To make blockchain disconnected and speculative',
+      'To bridge Web2 and the real world by making dApps seamless',
+      'To remove automation entirely and focus only on manual processes'
+    ],
+    answer: 2
+  }
+];
+
+export default function QuizPage() {
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  function chooseOption(index) {
+    if (selected !== null) return; // prevent double click
+    setSelected(index);
+    const correct = quizData[current].answer;
+    if (index === correct) {
+      setScore((s) => s + 1);
+    }
+    setTimeout(() => {
+      if (current + 1 < quizData.length) {
+        setCurrent((c) => c + 1);
+        setSelected(null);
+      } else {
+        setFinished(true);
+      }
+    }, 900);
+  }
+
+  function restart() {
+    setCurrent(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+  }
+
+  return (
+    <main className="min-h-screen flex items-center justify-center p-6">
+      <div className="w-full max-w-4xl">
+        <div className="bg-white/60 backdrop-blur-md rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+          <div className="p-6 md:p-10">
+            <header className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="text-2xl md:text-3xl font-extrabold text-indigo-700">
+                  Rialo Quiz Challenge
+                </h1>
+                <p className="text-sm text-gray-500 mt-1">
+                  Test your knowledge of Rialo’s blog posts — professional layout,
+                  instant feedback.
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-gray-600">Score</p>
+                <div className="text-xl font-semibold text-indigo-600">{score}</div>
+              </div>
+            </header>
+
+            {!finished ? (
+              <>
+                {/* Progress */}
+                <div className="mb-6">
+                  <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-600 transition-all"
+                      style={{
+                        width: `${((current + 1) / quizData.length) * 100}%`
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2 text-center">
+                    Question {current + 1} of {quizData.length}
+                  </p>
+                </div>
+
+                <motion.div
+                  key={current}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  <div className="mb-6">
+                    <h2 className="text-lg md:text-xl font-medium text-gray-800 leading-relaxed">
+                      {quizData[current].question}
+                    </h2>
+                  </div>
+
+                  <div className="grid gap-3">
+                    {quizData[current].options.map((opt, idx) => {
+                      const isSelected = selected === idx;
+                      const correctIdx = quizData[current].answer;
+                      const showCorrect = selected !== null && idx === correctIdx;
+                      const showWrong = selected !== null && isSelected && idx !== correctIdx;
+
+                      let base =
+                        'w-full text-left p-4 rounded-xl border transition-all duration-200 flex items-center justify-between';
+                      let classes =
+                        'bg-white border-gray-200 hover:border-indigo-300 hover:shadow-sm';
+                      if (showCorrect) {
+                        classes = 'bg-green-50 border-green-400 text-green-800';
+                      } else if (showWrong) {
+                        classes = 'bg-red-50 border-red-400 text-red-800';
+                      } else if (isSelected) {
+                        classes = 'bg-indigo-50 border-indigo-300';
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => chooseOption(idx)}
+                          disabled={selected !== null}
+                          className={`${base} ${classes}`}
+                        >
+                          <span className="flex items-center gap-3">
+                            <span className="inline-flex w-7 h-7 items-center justify-center rounded-full border text-sm font-medium">
+                              {idx + 1}
+                            </span>
+                            <span>{opt}</span>
+                          </span>
+
+                          {/* small badge */}
+                          {selected !== null && showCorrect && (
+                            <span className="text-sm font-semibold">Correct</span>
+                          )}
+                          {selected !== null && showWrong && (
+                            <span className="text-sm font-semibold">Wrong</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              </>
+            ) : (
+              <motion.div
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.35 }}
+                className="text-center py-8"
+              >
+                <div className="inline-block p-6 bg-indigo-50 border border-indigo-100 rounded-2xl shadow-md">
+                  <h3 className="text-2xl font-bold text-indigo-700 mb-2">
+                    🎉 Quiz Completed
+                  </h3>
+                  <p className="text-gray-700 mb-4">
+                    You scored{' '}
+                    <span className="font-semibold text-indigo-600">{score}</span> out of{' '}
+                    {quizData.length}
+                  </p>
+                  <div className="flex gap-3 justify-center">
+                    <button
+                      onClick={restart}
+                      className="px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700"
+                    >
+                      Restart Quiz
+                    </button>
+                    <button
+                      onClick={() => {
+                        // simple share result using navigator.share if available
+                        const text = `I scored ${score}/${quizData.length} on the Rialo Quiz!`;
+                        if (navigator.share) {
+                          navigator.share({ title: 'Rialo Quiz', text });
+                        } else {
+                          navigator.clipboard.writeText(text);
+                          alert('Result copied to clipboard!');
+                        }
+                      }}
+                      className="px-5 py-2 rounded-lg border border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50"
+                    >
+                      Share Result
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </div>
+
+        <footer className="mt-6 text-center text-sm text-gray-500">
+          Built with ❤️ — Rialo Quiz • Questions based on Rialo blog posts
+        </footer>
+      </div>
+    </main>
+  );
+}
